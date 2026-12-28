@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vdb-mariadb-slow-query-advisor"
+version = "0.1.0"
+description = "Read-only slow query and index advisor for MariaDB (performance_schema, slow log, EXPLAIN FORMAT=JSON)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "HiTechCloud" }]
+keywords = ["mariadb", "performance", "index", "slow-query", "explain"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Database",
+  "Environment :: Console",
+  "Typing :: Typed",
+]
+dependencies = ["PyMySQL>=1.1", "sqlglot>=25", "httpx>=0.27"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "mypy>=1.11", "ruff>=0.6", "types-PyMySQL"]
+
+[project.scripts]
+vdb-sqa = "sqadvisor.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/hitechcloudvn/vdb-mariadb-slow-query-advisor"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sqadvisor"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "docs", "examples", "README.md", "README.vi.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["sqadvisor", "tests"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["sqlglot", "sqlglot.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs a MariaDB server (SQA_TEST_DSN)"]
