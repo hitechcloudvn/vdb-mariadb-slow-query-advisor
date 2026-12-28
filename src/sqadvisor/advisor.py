@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -22,7 +22,7 @@ from sqadvisor.rules import (
     stat_findings,
 )
 from sqadvisor.safety import UnsafeQueryError
-from sqadvisor.usage import analyze_select
+from sqadvisor.usage import analyze_select, table_aliases
 
 
 @dataclass(frozen=True)
@@ -97,10 +97,18 @@ def _explain_sample(
     return plan, None
 
 
+def resolve_aliases(plan: Plan, aliases: dict[str, str]) -> Plan:
+    """EXPLAIN shows aliases (``o``); rules work on real table names (``orders``)."""
+    tables = [replace(t, table=aliases.get(t.table.lower(), t.table)) for t in plan.tables]
+    return replace(plan, tables=tables)
+
+
 def review_query(
     conn: Connection[Any], stat: QueryStat, opts: Options, cache: _SchemaCache
 ) -> QueryReport:
     plan, note = _explain_sample(conn, stat, opts)
+    if plan and stat.sample:
+        plan = resolve_aliases(plan, table_aliases(stat.sample))
     findings = stat_findings(stat, opts.thresholds)
     if plan:
         findings += plan_findings(plan, opts.thresholds)

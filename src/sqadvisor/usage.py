@@ -126,6 +126,19 @@ def _record_list(
             ColumnUsage._add(target, column.name.lower())
 
 
+def table_aliases(sql: str) -> dict[str, str]:
+    """Map alias (and name) -> table name, e.g. ``{"o": "orders", "orders": "orders"}``."""
+    try:
+        tree = sqlglot.parse_one(digest_to_parseable(sql), read="mysql")
+    except ParseError:
+        return {}
+    aliases: dict[str, str] = {}
+    for table in tree.find_all(exp.Table):
+        aliases[table.name.lower()] = table.name.lower()
+        aliases[table.alias_or_name.lower()] = table.name.lower()
+    return aliases
+
+
 def tables_in(sql: str) -> list[str]:
     try:
         tree = sqlglot.parse_one(digest_to_parseable(sql), read="mysql")

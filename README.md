@@ -66,14 +66,17 @@ Connection details (host, port, user, CA certificate) for vDB MariaDB come from 
 portal <https://my.hitechcloud.vn>. With `ssl_ca` the server certificate and host name are verified.
 
 `performance_schema` must be `ON` for digest statistics and unused-index checks (it is off by
-default in MariaDB). Without it, use the slow query log (`--slow-log-table` or `--slow-log FILE`).
+default in MariaDB). Sample statements with real values (needed for `EXPLAIN`) come from
+`events_statements_history_long`, which needs the consumers `events_statements_current` and
+`events_statements_history_long` enabled. Without performance_schema, use the slow query log (`--slow-log-table` or `--slow-log FILE`).
 On a managed server, ask the provider's support to change server parameters.
 
 ### Try it locally with the demo workload
 
 ```bash
 docker run -d --name sqa-demo -p 3306:3306 -e MARIADB_ROOT_PASSWORD=<root-password> mariadb:11.4 \
-  --performance-schema=ON --performance-schema-consumer-events-statements-history-long=ON
+  --performance-schema=ON --performance-schema-consumer-events-statements-current=ON \
+  --performance-schema-consumer-events-statements-history-long=ON
 mariadb -h127.0.0.1 -uroot -p < examples/seed.sql
 mariadb -h127.0.0.1 -uroot -p < examples/workload.sql
 SQA_DSN='mariadb://root:<root-password>@127.0.0.1:3306/shop' vdb-sqa --schema shop

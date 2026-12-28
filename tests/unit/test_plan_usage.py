@@ -1,5 +1,6 @@
+from sqadvisor.advisor import resolve_aliases
 from sqadvisor.plan import summarize
-from sqadvisor.usage import analyze_select, tables_in
+from sqadvisor.usage import analyze_select, table_aliases, tables_in
 
 # Shape of MariaDB 11.x EXPLAIN FORMAT=JSON for a filtered + sorted full scan.
 PLAN = {
@@ -92,3 +93,12 @@ def test_usage_unparseable_is_empty() -> None:
     assert analyze_select("THIS IS NOT SQL (") == {}
     assert tables_in("THIS IS NOT SQL (") == []
     assert tables_in("SELECT * FROM a JOIN b ON a.x = b.x") == ["a", "b"]
+
+
+def test_plan_aliases_are_resolved() -> None:
+    aliases = table_aliases("SELECT * FROM orders o JOIN customers ON customers.id = o.customer_id")
+    assert aliases == {"orders": "orders", "o": "orders", "customers": "customers"}
+    plan = resolve_aliases(summarize(PLAN), {"orders": "orders"})
+    assert plan.tables[0].table == "orders"
+    renamed = resolve_aliases(summarize(PLAN), {"orders": "big_orders"})
+    assert renamed.tables[0].table == "big_orders"

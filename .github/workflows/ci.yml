@@ -46,7 +46,7 @@ jobs:
         with:
           python-version: "3.12"
       # `docker run` instead of `services:` because performance_schema and the
-      # statement history consumer must be enabled at server start.
+      # statement consumers (current + history_long) must be enabled at server start.
       - name: Start MariaDB ${{ matrix.mariadb }}
         run: |
           docker run -d --name mariadb -p 3306:3306 \
@@ -55,6 +55,7 @@ jobs:
             --health-interval 5s --health-retries 30 \
             mariadb:${{ matrix.mariadb }} \
             --performance-schema=ON \
+            --performance-schema-consumer-events-statements-current=ON \
             --performance-schema-consumer-events-statements-history-long=ON
           for _ in $(seq 60); do
             [ "$(docker inspect -f '{{.State.Health.Status}}' mariadb)" = healthy ] && exit 0
@@ -66,10 +67,12 @@ jobs:
         env:
           SQA_TEST_ROOT_DSN: mariadb://root:ci-root-pw@127.0.0.1:3306
       - name: Example report
+        if: always()
         run: |
           vdb-sqa --dsn mariadb://sqa_reader:ci-reader-pw@127.0.0.1:3306/shop --schema shop -o report-${{ matrix.mariadb }}.md
           cat report-${{ matrix.mariadb }}.md
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: example-report-${{ matrix.mariadb }}
           path: report-${{ matrix.mariadb }}.md

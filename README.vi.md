@@ -66,14 +66,17 @@ Thông tin kết nối vDB MariaDB (host, cổng, người dùng, chứng chỉ 
 <https://my.hitechcloud.vn>. Khi có `ssl_ca`, chứng chỉ và tên máy chủ đều được xác minh.
 
 Cần bật `performance_schema` để có thống kê digest và kiểm tra chỉ mục không dùng (MariaDB mặc định
-tắt). Nếu không bật, hãy dùng slow query log (`--slow-log-table` hoặc `--slow-log FILE`). Với máy chủ
+tắt). Câu mẫu có giá trị thật (cần cho `EXPLAIN`) lấy từ `events_statements_history_long`, đòi hỏi
+bật các consumer `events_statements_current` và `events_statements_history_long`. Nếu không bật
+performance_schema, hãy dùng slow query log (`--slow-log-table` hoặc `--slow-log FILE`). Với máy chủ
 được quản lý, hãy liên hệ bộ phận hỗ trợ của nhà cung cấp để đổi tham số máy chủ.
 
 ### Chạy thử với bộ dữ liệu mẫu
 
 ```bash
 docker run -d --name sqa-demo -p 3306:3306 -e MARIADB_ROOT_PASSWORD=<mật-khẩu-root> mariadb:11.4 \
-  --performance-schema=ON --performance-schema-consumer-events-statements-history-long=ON
+  --performance-schema=ON --performance-schema-consumer-events-statements-current=ON \
+  --performance-schema-consumer-events-statements-history-long=ON
 mariadb -h127.0.0.1 -uroot -p < examples/seed.sql
 mariadb -h127.0.0.1 -uroot -p < examples/workload.sql
 SQA_DSN='mariadb://root:<mật-khẩu-root>@127.0.0.1:3306/shop' vdb-sqa --schema shop

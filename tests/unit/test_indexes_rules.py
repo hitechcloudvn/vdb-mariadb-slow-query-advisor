@@ -70,6 +70,8 @@ def test_plan_findings() -> None:
         ("FILESORT", Severity.MEDIUM),
         ("TEMPORARY_TABLE", Severity.MEDIUM),
     }
+    hashed = Plan([PlanTable("orders", "hash_ALL", None, (), 20_000, 1.0)])
+    assert [f.rule for f in plan_findings(hashed, Thresholds())] == ["FULL_TABLE_SCAN"]
     small = Plan([PlanTable("t", "ALL", None, (), 10, 100.0)])
     assert plan_findings(small, Thresholds()) == []
 

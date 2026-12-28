@@ -9,6 +9,10 @@ from sqadvisor.indexes import redundant_indexes, suggest_index
 from sqadvisor.model import Finding, Index, Plan, QueryStat, Severity
 from sqadvisor.usage import ColumnUsage
 
+# MariaDB reports a join-buffered full scan as "hash_ALL" (block hash join).
+FULL_SCAN_TYPES = frozenset({"ALL", "hash_ALL"})
+INDEX_SCAN_TYPES = frozenset({"index", "hash_index"})
+
 
 @dataclass(frozen=True)
 class Thresholds:
@@ -22,19 +26,19 @@ def plan_findings(plan: Plan, limits: Thresholds) -> list[Finding]:
     findings: list[Finding] = []
     for table in plan.tables:
         rows = int(table.r_rows) if table.r_rows is not None else table.rows
-        if table.access_type == "ALL" and rows >= limits.full_scan_rows:
+        if table.access_type in FULL_SCAN_TYPES and rows >= limits.full_scan_rows:
             severity = Severity.HIGH if rows >= limits.large_scan_rows else Severity.MEDIUM
             findings.append(
                 Finding(
                     "FULL_TABLE_SCAN",
                     severity,
                     f"Full table scan on `{table.table}`",
-                    f"access_type=ALL, ~{rows} rows read; possible_keys: "
+                    f"access_type={table.access_type}, ~{rows} rows read; possible_keys: "
                     f"{', '.join(table.possible_keys) or 'none'}",
                     table.table,
                 )
             )
-        elif table.access_type == "index" and rows >= limits.full_scan_rows:
+        elif table.access_type in INDEX_SCAN_TYPES and rows >= limits.full_scan_rows:
             findings.append(
                 Finding(
                     "FULL_INDEX_SCAN",
@@ -104,7 +108,8 @@ def stat_findings(stat: QueryStat, limits: Thresholds) -> list[Finding]:
 def _needs_index(table: str, plan: Plan | None, stat: QueryStat) -> bool:
     if plan is None:
         return stat.no_index_used > 0
-    scanned = any(t.table == table and t.access_type in {"ALL", "index"} for t in plan.tables)
+    scan_types = FULL_SCAN_TYPES | INDEX_SCAN_TYPES
+    scanned = any(t.table == table and t.access_type in scan_types for t in plan.tables)
     return scanned or plan.filesort or plan.temporary
 
 

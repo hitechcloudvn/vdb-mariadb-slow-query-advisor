@@ -37,6 +37,13 @@ def _query(report: Report, needle: str) -> set[str]:
     raise AssertionError(f"{needle!r} not in report: {list(_rules(report))}")
 
 
+def _describe(report: Report, needle: str) -> str:
+    for query in report.queries:
+        if needle in (query.stat.sample or query.stat.fingerprint).lower():
+            return f"sample={query.stat.sample!r} plan={query.plan} note={query.note}"
+    return "query not found"
+
+
 def test_session_is_read_only(reader: Connection[Any]) -> None:
     open_read_only(reader)
     with reader.cursor() as cur, pytest.raises(pymysql.MySQLError):
@@ -70,7 +77,7 @@ def test_digest_report_has_known_findings(reader: Connection[Any]) -> None:
     assert ORDERS_INDEX in suggestions
     assert "TEMPORARY_TABLE" in _query(report, "group by")
     join_rules = _query(report, "join")
-    assert "MISSING_COMPOSITE_INDEX" in join_rules
+    assert "MISSING_COMPOSITE_INDEX" in join_rules, _describe(report, "join")
     schema = {(f.rule, f.title) for f in report.schema_findings}
     assert ("REDUNDANT_INDEX", "Duplicate index `customers`.`idx_email_dup`") in schema or (
         "REDUNDANT_INDEX",
