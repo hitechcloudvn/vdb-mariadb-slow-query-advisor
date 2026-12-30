@@ -1,19 +1,20 @@
-> [English](README.md) | **Tiếng Việt**
+<p align="center"><img src="docs/presentation/images/banner-vi.png" alt="Tư vấn truy vấn chậm và index MariaDB: Tìm các câu SELECT tốn kém nhất và đề xuất index, không thay đổi gì trong database"></p>
 
-# vdb-mariadb-slow-query-advisor
+# Tư vấn truy vấn chậm và index MariaDB
 
-[![CI](https://github.com/hitechcloudvn/vdb-mariadb-slow-query-advisor/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-slow-query-advisor/actions/workflows/ci.yml)
+[English](README.md) · **Tiếng Việt**
 
-Công cụ tư vấn truy vấn chậm và chỉ mục cho MariaDB, **chỉ đọc**. Công cụ tìm các câu SELECT tốn kém
-nhất, chạy EXPLAIN, áp dụng các quy tắc kiểm tra và xuất báo cáo Markdown hoặc JSON kèm đề xuất chỉ
-mục — nhưng không bao giờ tự chạy các đề xuất đó. Tuỳ chọn: một mô hình AI trên cổng AI HiTechCloud
-giải thích báo cáo (đã che dữ liệu) bằng tiếng Việt hoặc tiếng Anh.
+Công cụ dòng lệnh chỉ đọc cho lập trình viên và người quản trị MariaDB. `vdb-sqa` thu thập các câu SELECT tốn kém, chạy `EXPLAIN`, áp dụng mười quy tắc rồi xuất báo cáo Markdown hoặc JSON kèm đề xuất index, và không bao giờ tự chạy đề xuất đó. Nếu muốn, một mô hình trên cổng AI HiTechCloud giải thích báo cáo đã che dữ liệu bằng tiếng Việt hoặc tiếng Anh. Đã kiểm thử trên MariaDB 10.11, 11.4 và 11.8. Cần Python 3.10 trở lên.
 
-> Dự án độc lập của HiTechCloud. Không phải sản phẩm chính thức của, và không được MariaDB
-> Foundation hay MariaDB plc bảo trợ. MariaDB là nhãn hiệu của MariaDB plc / MariaDB Foundation.
+> Dự án độc lập của HiTechCloud. Không phải sản phẩm chính thức của, và không được MariaDB Foundation hay MariaDB plc bảo trợ. MariaDB là nhãn hiệu của MariaDB plc / MariaDB Foundation.
 
-Đã kiểm thử trên MariaDB **10.11, 11.4 và 11.8** — các bản LTS mà
-[vDB MariaDB](https://hitechcloud.vn/vdb-mariadb/) cung cấp.
+**Showcase**: [tính năng, luồng xử lý, thành phần](docs/presentation/SHOWCASE.vi.md) · **Bài giới thiệu**: [PowerPoint](docs/presentation/vdb-mariadb-slow-query-advisor-vi.pptx), [PDF](docs/presentation/vdb-mariadb-slow-query-advisor-vi.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-vi.png" alt="Báo cáo có những gì: Ba nguồn dữ liệu; Chặn chặt, chỉ đọc; Quy tắc theo kế hoạch; Dọn dẹp index; Markdown hoặc JSON; Giải thích bằng AI (tuỳ chọn)"></p>
+
+## Cách hoạt động
+
+<p align="center"><img src="docs/presentation/images/flow-vi.png" alt="Thu thập → Lọc an toàn → Giải thích → Áp quy tắc → Báo cáo"></p>
 
 ## Công cụ kiểm tra gì
 
@@ -106,6 +107,11 @@ dùng công cụ này để có báo cáo chỉ đọc, tất định cho agent 
 
 ## Phát triển
 
+[![CI](https://github.com/hitechcloudvn/vdb-mariadb-slow-query-advisor/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-slow-query-advisor/actions/workflows/ci.yml)
+
+Đã kiểm thử trên MariaDB **10.11, 11.4 và 11.8**, các bản LTS mà
+[vDB MariaDB](https://hitechcloud.vn/vdb-mariadb/) cung cấp.
+
 ```bash
 pip install -e '.[dev]'
 ruff check . && ruff format --check . && mypy
@@ -118,4 +124,8 @@ ví dụ cho mỗi phiên bản.
 
 ## Giấy phép
 
-Apache-2.0 — xem [LICENSE](LICENSE).
+Apache-2.0, xem [LICENSE](LICENSE).
+
+## Tài liệu dự án
+
+[Giấy phép](LICENSE) · [Chính sách bảo mật](SECURITY.md) · [Đóng góp](CONTRIBUTING.md) · [Quy tắc ứng xử](CODE_OF_CONDUCT.md) · [Hỗ trợ](SUPPORT.md) · [Nhật ký thay đổi](CHANGELOG.md)

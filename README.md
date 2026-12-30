@@ -1,19 +1,20 @@
-> **English** | [Tiếng Việt](README.vi.md)
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="Slow query and index advisor for MariaDB: Finds the most expensive SELECT statements and proposes indexes, without changing the database"></p>
 
-# vdb-mariadb-slow-query-advisor
+# Slow query and index advisor for MariaDB
 
-[![CI](https://github.com/hitechcloudvn/vdb-mariadb-slow-query-advisor/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-slow-query-advisor/actions/workflows/ci.yml)
+**English** · [Tiếng Việt](README.vi.md)
 
-A **read-only** slow query and index advisor for MariaDB. It finds your most expensive SELECT
-statements, explains them, applies rule-based checks and writes a Markdown or JSON report with
-index suggestions — which it never executes. Optionally, an AI model on the HiTechCloud AI gateway
-explains the (redacted) report in Vietnamese or English.
+A read-only command line tool for developers and administrators who run MariaDB. `vdb-sqa` collects the costly SELECT statements, runs `EXPLAIN`, applies ten rules and writes a Markdown or JSON report with index suggestions, which it never executes. If you want, a model on the HiTechCloud AI gateway explains the redacted report in Vietnamese or English. Tested on MariaDB 10.11, 11.4 and 11.8. Python 3.10 or later.
 
-> Independent project by HiTechCloud. Not an official product of, and not endorsed by, the MariaDB
-> Foundation or MariaDB plc. MariaDB is a trademark of MariaDB plc / MariaDB Foundation.
+> Independent project by HiTechCloud. Not an official product of, and not endorsed by, the MariaDB Foundation or MariaDB plc. MariaDB is a trademark of MariaDB plc / MariaDB Foundation.
 
-Tested on MariaDB **10.11, 11.4 and 11.8** — the LTS versions offered by
-[vDB MariaDB](https://hitechcloud.vn/en/vdb-mariadb/).
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/vdb-mariadb-slow-query-advisor-en.pptx), [PDF](docs/presentation/vdb-mariadb-slow-query-advisor-en.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="What the report contains: Three sources; Strict read-only guard; Plan rules; Index hygiene; Markdown or JSON; Optional AI explanation"></p>
+
+## How it works
+
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="Collect → Guard → Explain → Apply rules → Report"></p>
 
 ## What it checks
 
@@ -106,6 +107,11 @@ this tool for a deterministic, read-only report the agent can reason about.
 
 ## Development
 
+[![CI](https://github.com/hitechcloudvn/vdb-mariadb-slow-query-advisor/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/vdb-mariadb-slow-query-advisor/actions/workflows/ci.yml)
+
+Tested on MariaDB **10.11, 11.4 and 11.8**, the LTS versions offered by
+[vDB MariaDB](https://hitechcloud.vn/en/vdb-mariadb/).
+
 ```bash
 pip install -e '.[dev]'
 ruff check . && ruff format --check . && mypy
@@ -118,4 +124,8 @@ uploads an example report per version.
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE).
+Apache-2.0, see [LICENSE](LICENSE).
+
+## Project documents
+
+[License](LICENSE) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
